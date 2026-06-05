@@ -18,11 +18,7 @@ class TarjetaTorneo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color estadoColor = torneo.finalizado
-        ? Colors.green
-        : torneo.formato.esVacio
-            ? Colors.orange
-            : Colors.blueAccent;
+    final Color estadoColor = torneo.formato.esVacio ? Colors.orange : Colors.blueAccent;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -42,7 +38,7 @@ class TarjetaTorneo extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(
-            torneo.finalizado ? Icons.emoji_events : Icons.sports_esports,
+            Icons.sports_esports,
             color: estadoColor,
             size: 26,
           ),
@@ -100,10 +96,7 @@ class TarjetaTorneo extends StatelessWidget {
   }
 
   String get _estado {
-    if (torneo.finalizado) return 'Finalizado';
     if (torneo.formato.esVacio) return 'Sin formato';
-    if (torneo.fases.isEmpty) return 'Inscripción abierta';
-    if (torneo.formato.esPorPuntos) return 'En curso (${torneo.fases.length} rondas)';
-    return 'En curso (fase ${torneo.fases.length})';
+    return 'Inscripción abierta';
   }
 }

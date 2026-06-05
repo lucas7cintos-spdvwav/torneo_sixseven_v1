@@ -5,7 +5,6 @@ import '../models/participante.dart';
 class TarjetaParticipante extends StatelessWidget {
   final Participante participante;
   final int posicion;
-  final bool mostrarPuntos;
   final VoidCallback? onEditar;
   final VoidCallback? onEliminar;
 
@@ -13,7 +12,6 @@ class TarjetaParticipante extends StatelessWidget {
     super.key,
     required this.participante,
     required this.posicion,
-    this.mostrarPuntos = false,
     this.onEditar,
     this.onEliminar,
   });
@@ -40,12 +38,6 @@ class TarjetaParticipante extends StatelessWidget {
           participante.nombre,
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
-        subtitle: mostrarPuntos
-            ? Text(
-                'Puntos: ${participante.puntos}',
-                style: const TextStyle(color: Colors.blueGrey),
-              )
-            : null,
         trailing: onEditar != null || onEliminar != null
             ? Row(
                 mainAxisSize: MainAxisSize.min,

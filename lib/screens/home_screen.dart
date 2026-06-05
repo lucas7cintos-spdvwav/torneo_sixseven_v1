@@ -146,7 +146,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _mostrarDialogoEditar(int index) {
     final Torneo torneo = torneos[index];
-    final bool iniciado = torneo.iniciado;
     final TextEditingController nombreController = TextEditingController(text: torneo.nombre);
     final TextEditingController maxController = TextEditingController(text: torneo.maxParticipantes.toString());
     FormatoTorneo formatoSeleccionado = torneo.formato;
@@ -175,6 +174,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   .toList();
             }
 
+            void cerrar() {
+              nombreController.dispose();
+              maxController.dispose();
+              Navigator.pop(dialogContext);
+            }
+
             void guardar() {
               final String nombre = nombreController.text.trim();
               final String maxTexto = maxController.text.trim();
@@ -182,22 +187,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
               setStateDialog(() {
                 errorNombre = nombre.isEmpty ? 'Ingresá un nombre para el torneo.' : null;
-                if (!iniciado) {
-                  if (maxTexto.isEmpty) {
-                    errorMaxParticipantes = 'Ingresá la cantidad máxima.';
-                  } else if (maxParticipantes == null) {
-                    errorMaxParticipantes = 'Ingresá un número válido.';
-                  } else if (maxParticipantes < 2) {
-                    errorMaxParticipantes = 'Debe ser 2 o más.';
-                  } else if (maxParticipantes < torneo.participantes.length) {
-                    errorMaxParticipantes = 'No puede ser menor a los participantes actuales.';
-                  } else {
-                    errorMaxParticipantes = null;
-                  }
+                if (maxTexto.isEmpty) {
+                  errorMaxParticipantes = 'Ingresá la cantidad máxima.';
+                } else if (maxParticipantes == null) {
+                  errorMaxParticipantes = 'Ingresá un número válido.';
+                } else if (maxParticipantes < 2) {
+                  errorMaxParticipantes = 'Debe ser 2 o más.';
+                } else if (maxParticipantes < torneo.participantes.length) {
+                  errorMaxParticipantes = 'No puede ser menor a los participantes actuales.';
+                } else {
+                  errorMaxParticipantes = null;
                 }
               });
 
-              if (errorNombre != null || (!iniciado && (errorMaxParticipantes != null || maxParticipantes == null))) {
+              if (errorNombre != null || errorMaxParticipantes != null || maxParticipantes == null) {
                 AppFeedback.show(
                   context,
                   message: 'Revisá los campos marcados antes de guardar.',
@@ -209,14 +212,12 @@ class _HomeScreenState extends State<HomeScreen> {
               setState(() {
                 torneo.editar(
                   nombre: nombre,
-                  maxParticipantes: iniciado ? null : maxParticipantes,
-                  formato: iniciado ? null : formatoSeleccionado,
+                  maxParticipantes: maxParticipantes,
+                  formato: formatoSeleccionado,
                 );
               });
 
-              nombreController.dispose();
-              maxController.dispose();
-              Navigator.pop(dialogContext);
+              cerrar();
               AppFeedback.show(
                 context,
                 message: 'Torneo actualizado.',
@@ -236,20 +237,6 @@ class _HomeScreenState extends State<HomeScreen> {
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (iniciado)
-                    Container(
-                      width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 14),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: const Text(
-                        'El torneo ya empezó. Solo se puede editar el nombre para no alterar fases o puntajes.',
-                        style: TextStyle(fontSize: 13, height: 1.3, color: Color(0xFF365A8C)),
-                      ),
-                    ),
                   AppTextField(
                     controller: nombreController,
                     label: 'Nombre del torneo',
@@ -264,17 +251,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     icon: Icons.groups_outlined,
                     keyboardType: TextInputType.number,
                     errorText: errorMaxParticipantes,
+                    onSubmitted: (_) => guardar(),
                   ),
                   const SizedBox(height: 14),
                   DropdownButtonFormField<FormatoTorneo>(
                     value: formatoSeleccionado,
                     items: formatosDisponibles(),
-                    onChanged: iniciado
-                        ? null
-                        : (valor) {
-                            if (valor == null) return;
-                            setStateDialog(() => formatoSeleccionado = valor);
-                          },
+                    onChanged: (valor) {
+                      if (valor == null) return;
+                      setStateDialog(() => formatoSeleccionado = valor);
+                    },
                     decoration: InputDecoration(
                       labelText: 'Formato',
                       prefixIcon: const Icon(Icons.tune, size: 20),
@@ -287,48 +273,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () {
-                    Navigator.pop(dialogContext);
-                  },
+                  onPressed: cerrar,
                   child: const Text('Cancelar'),
                 ),
                 FilledButton(
-                  onPressed: () {
-                    final nombre = nombreController.text.trim();
-
-                    if (nombre.isEmpty) {
-                      AppFeedback.show(
-                        context,
-                        message: 'Ingresá un nombre válido.',
-                        type: AppFeedbackType.error,
-                      );
-                      return;
-                    }
-
-                    final maxParticipantes =
-                        int.tryParse(maxController.text.trim()) ??
-                        torneo.maxParticipantes;
-
-                    setState(() {
-                      torneo.editar(
-                        nombre: nombre,
-                        maxParticipantes: iniciado ? null : maxParticipantes,
-                        formato: iniciado ? null : formatoSeleccionado,
-                      );
-                    });
-
-                    Navigator.pop(dialogContext);
-
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      if (!mounted) return;
-
-                      AppFeedback.show(
-                        context,
-                        message: 'Torneo actualizado.',
-                        type: AppFeedbackType.success,
-                      );
-                    });
-                  },
+                  onPressed: guardar,
                   child: const Text('Guardar'),
                 ),
               ],
